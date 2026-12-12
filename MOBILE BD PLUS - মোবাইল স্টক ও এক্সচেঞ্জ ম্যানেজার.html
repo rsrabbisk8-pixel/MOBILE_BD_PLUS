@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOBILE BD PLUS — মোবাইল স্টক ও এক্সচেঞ্জ ম্যানেজার</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .sync-pulse { animation: pulseDot 1.6s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+            <line x1="11" y1="18" x2="13" y2="18" stroke-linecap="round"></line>
+            <path d="M9 8h6M9 12h4" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">MOBILE BD PLUS</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">মোবাইল স্টক, এক্সচেঞ্জ ও IMEI ম্যানেজার</p>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Admin / View Mode Button -->
+        <button id="roleToggleBtn" onclick="handleRoleToggle()" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30">
+          <span id="roleIcon">🔒</span>
+          <span id="roleLabel">Admin</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleTheme()" aria-label="থিম পরিবর্তন" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button onclick="openSettingsModal()" aria-label="সেটিংস" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Sync & Role Status Sub-bar -->
+    <div class="bg-slate-800/90 border-t border-slate-700/70 px-3 sm:px-5 py-1.5">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="modeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-700 text-amber-300 font-medium">
+            👁️ স্টাফ ভিউ মোড (Read-Only)
+          </span>
+          <button id="syncStatusBadge" onclick="syncNow(true)" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium transition hover:opacity-90">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 sync-pulse"></span>
+            <span id="syncText">লাইভ সিঙ্ক প্রস্তুত</span>
+          </button>
+        </div>
+        <div class="text-slate-300 font-medium" id="lastSyncTime">আপডেট: এইমাত্র</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+    <!-- Financial & Inventory Summary Cards -->
+    <section id="summarySection" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+      <!-- Card 1: In Stock Phones -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span>দোকানে স্টক (In Stock)</span>
+          <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">📱</span>
+        </div>
+        <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white" id="statInStock">০ টি</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="statExchangeCount">এক্সচেঞ্জ: ০ টি</div>
+      </div>
+
+      <!-- Card 2: Sold Count -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span>বিক্রি হয়েছে (Sold)</span>
+          <span class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400">✅</span>
+        </div>
+        <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white" id="statSoldCount">০ টি</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="statTotalAll">মোট রেকর্ড: ০ টি</div>
+      </div>
+
+      <!-- Card 3: Stock Buy Value (Hidden from Staff if configured) -->
+      <div id="buyValueCard" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span>স্টক কেনা মূল্য</span>
+          <span class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400">💰</span>
+        </div>
+        <div class="text-lg sm:text-2xl font-bold text-amber-600 dark:text-amber-400 truncate" id="statBuyValue">৳ ০</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate" id="statExpectedSell">সম্ভাব্য বিক্রি: ৳ ০</div>
+      </div>
+
+      <!-- Card 4: Net Profit (Hidden from Staff if configured) -->
+      <div id="profitCard" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <span>মোট নিট লাভ (Profit)</span>
+          <span class="p-1.5 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400">📈</span>
+        </div>
+        <div class="text-lg sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 truncate" id="statNetProfit">৳ ০</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">বিক্রিত ফোন থেকে</div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <!-- Search Input (Model, IMEI, Color, Customer) -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" oninput="renderPhones()" placeholder="মডেল, IMEI নম্বর, কালার বা কাস্টমারের নাম দিয়ে খুঁজুন..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold">✕</button>
+        </div>
+
+        <!-- Admin Quick Add Button (Desktop/Tablet) -->
+        <button id="desktopAddBtn" onclick="openPhoneModal()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm items-center justify-center gap-2 shadow-sm transition shrink-0">
+          <span>➕ নতুন মোবাইল / এক্সচেঞ্জ এন্ট্রি</span>
+        </button>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-white dark:bg-emerald-600">
+          সব মোবাইল
+        </button>
+        <button onclick="setFilter('in_stock')" data-filter="in_stock" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          🟢 স্টকে আছে
+        </button>
+        <button onclick="setFilter('exchange')" data-filter="exchange" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          🔄 এক্সচেঞ্জ ফোন
+        </button>
+        <button onclick="setFilter('new')" data-filter="new" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          ✨ নতুন (Brand New)
+        </button>
+        <button onclick="setFilter('pre_owned')" data-filter="pre_owned" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          📱 ব্যবহৃত (Pre-Owned)
+        </button>
+        <button onclick="setFilter('sold')" data-filter="sold" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          ✅ বিক্রি হয়েছে
+        </button>
+      </div>
+    </section>
+
+    <!-- Phone Inventory Cards Grid -->
+    <section id="phoneListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <!-- Dynamic Cards Rendered Here -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800">
+      <div class="text-4xl mb-2">📵</div>
+      <h3 class="font-bold text-base text-slate-800 dark:text-slate-100">কোনো মোবাইল পাওয়া যায়নি</h3>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">অন্য কোনো মডেল নাম বা IMEI দিয়ে সার্চ করুন অথবা ফিল্টার পরিবর্তন করুন।</p>
+    </div>
+
+  </main>
+
+  <!-- Floating Action Button for Admin on Mobile -->
+  <button id="mobileFabBtn" onclick="openPhoneModal()" class="hidden fixed bottom-5 right-5 z-30 px-4 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 items-center gap-2 transition">
+    <span class="text-base">➕</span>
+    <span>মোবাইল যোগ করুন</span>
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-xl border border-slate-700 whitespace-nowrap">
+      মেসেজ
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: Add / Edit Mobile & Exchange Entry Modal         -->
+  <!-- ========================================================= -->
+  <div id="phoneModal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <h2 id="phoneModalTitle" class="font-bold text-lg text-slate-900 dark:text-white">নতুন মোবাইল / এক্সচেঞ্জ এন্ট্রি</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">সঠিক IMEI, কালার, কেনা ও বিক্রি দাম দিন</p>
+        </div>
+        <button onclick="closePhoneModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white font-bold">✕</button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="phoneForm" onsubmit="savePhoneEntry(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="editPhoneId" />
+
+        <!-- Condition Type Selector -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">মোবাইলের ধরন (Condition / Type) *</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="condition" value="exchange" class="peer sr-only" checked onchange="toggleExchangeFields()" />
+              <div class="text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 text-xs sm:text-sm font-semibold transition">
+                🔄 এক্সচেঞ্জ
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="condition" value="pre_owned" class="peer sr-only" onchange="toggleExchangeFields()" />
+              <div class="text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 text-xs sm:text-sm font-semibold transition">
+                📱 ব্যবহৃত
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="condition" value="new" class="peer sr-only" onchange="toggleExchangeFields()" />
+              <div class="text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 text-xs sm:text-sm font-semibold transition">
+                ✨ ব্র্যান্ড নিউ
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Brand/Model & Variant -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ব্র্যান্ড ও মডেলের নাম *</label>
+            <input id="inputModel" type="text" required placeholder="যেমন: iPhone 15 Pro Max" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ভ্যারিয়েন্ট (RAM / ROM) *</label>
+            <input id="inputVariant" type="text" required placeholder="যেমন: 8GB / 256GB" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Color & Battery/Box Note -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">কালার (Color) *</label>
+            <input id="inputColor" type="text" required placeholder="যেমন: Natural Titanium / Black" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">বক্স / চার্জার / ব্যাটারি হেলথ</label>
+            <input id="inputAccessories" type="text" placeholder="যেমন: ফুল বক্স, BH 92%" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- IMEI 1 & IMEI 2 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">IMEI 1 (প্রধান IMEI) *</label>
+            <input id="inputImei1" type="text" inputmode="numeric" required placeholder="১৫ ডিজিটের IMEI 1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">IMEI 2 (ঐচ্ছিক)</label>
+            <input id="inputImei2" type="text" inputmode="numeric" placeholder="দ্বিতীয় IMEI (যদি থাকে)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Buy Price & Target Sell Price -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">কেনা দাম / এক্সচেঞ্জ মূল্য (৳) *</label>
+            <input id="inputBuyPrice" type="number" min="0" required placeholder="যেমন: 85000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">বিক্রি দাম (৳) *</label>
+            <input id="inputSellPrice" type="number" min="0" required placeholder="যেমন: 92000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Exchange / Seller Information Box -->
+        <div id="exchangeDetailsBox" class="p-3.5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/50 space-y-3">
+          <div class="text-xs font-bold text-purple-800 dark:text-purple-300 flex items-center gap-1.5">
+            <span>🧾</span>
+            <span>এক্সচেঞ্জ / কাস্টমারের তথ্য (নিরাপত্তার জন্য)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">কাস্টমারের নাম</label>
+              <input id="inputSellerName" type="text" placeholder="যার থেকে নেওয়া হয়েছে" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">মোবাইল নম্বর</label>
+              <input id="inputSellerPhone" type="tel" placeholder="017XXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">NID নম্বর / ঠিকানা</label>
+              <input id="inputSellerNid" type="text" placeholder="NID বা ঠিকানা" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">এক্সচেঞ্জ নোট (কোন ফোনের সাথে)</label>
+              <input id="inputExchangeNote" type="text" placeholder="যেমন: iPhone 16 Pro নিয়েছে" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closePhoneModal()" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm">বাতিল</button>
+          <button type="submit" class="flex-2 w-2/3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">সেভ ও লাইভ সিঙ্ক করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: Mark as Sold Modal                               -->
+  <!-- ========================================================= -->
+  <div id="sellModal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white">✅ মোবাইল বিক্রি কনফার্ম করুন</h3>
+        <button onclick="closeSellModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div id="sellPhoneSummary" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm space-y-1"></div>
+      <form onsubmit="confirmSale(event)" class="space-y-3">
+        <input type="hidden" id="sellPhoneId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">কত টাকায় বিক্রি হয়েছে? (৳) *</label>
+          <input id="actualSoldPrice" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ক্রেতার নাম ও মোবাইল নম্বর (ঐচ্ছিক)</label>
+          <input id="buyerInfoInput" type="text" placeholder="যেমন: তানভীর - 018XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeSellModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">বাতিল</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">বিক্রি সম্পন্ন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: Admin PIN Verification Modal                     -->
+  <!-- ========================================================= -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl mx-auto">🔐</div>
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white">অ্যাডমিন পিন দিন</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">স্টক যোগ, এডিট ও কেনা দাম দেখতে পিন দিন (ডিফল্ট: 1234)</p>
+      </div>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="8" required placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <p id="pinErrorMsg" class="hidden text-center text-xs text-rose-500 font-semibold">ভুল পিন! আবার চেষ্টা করুন।</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">বাতিল</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm">আনলক করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: Settings, Staff Link & Firebase Sync Modal       -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+          <span>⚙️</span>
+          <span>সেটিংস ও লাইভ ক্লাউড সিঙ্ক</span>
+        </h3>
+        <button onclick="closeSettingsModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Staff Share Link Box -->
+        <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 space-y-2.5">
+          <div class="font-bold text-sm text-sky-900 dark:text-sky-300">🔗 ৭–১০ জন স্টাফদের জন্য ভিউ-অনলি লিংক</div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            নিচের লিংকটি স্টাফদের ফোনে পাঠিয়ে দিন। তারা শুধু মোবাইলের মডেল, কালার, IMEI ও বিক্রি দাম দেখতে পাবে—কোনো কিছু এডিট বা ডিলিট করতে পারবে না।
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyStaffLink()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>📋 স্টাফ ভিউ লিংক কপি করুন</span>
+            </button>
+            <button onclick="syncNow(true)" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+              🔄 এখনই সিঙ্ক করুন
+            </button>
+          </div>
+        </div>
+
+        <!-- Privacy Toggle for Staff View -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100">স্টাফদের থেকে কেনা দাম ও লাভ লুকিয়ে রাখুন</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">অন থাকলে ভিউ মোডে শুধু বিক্রি দাম দেখাবে</div>
+          </div>
+          <input id="hideBuyPriceCheckbox" type="checkbox" onchange="savePrivacySetting()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+        </div>
+
+        <!-- Firebase Realtime Database Config -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 space-y-3">
+          <div class="font-bold text-sm text-emerald-900 dark:text-emerald-300">🌐 Firebase Realtime Database সেটআপ</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Firebase Realtime Database URL *</label>
+            <input id="firebaseUrlInput" type="url" placeholder="https://mobile-bd-plus-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Shop Room ID *</label>
+            <input id="roomIdInput" type="text" placeholder="mobile-bd-plus-phones" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button onclick="saveFirebaseConfig()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+            সেভ ও লাইভ কানেক্ট করুন
+          </button>
+        </div>
+
+        <!-- Admin Only Controls: Change PIN & JSON Backup -->
+        <div id="adminOnlySettings" class="hidden space-y-3 pt-1">
+          <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 space-y-2.5">
+            <div class="font-bold text-sm text-amber-900 dark:text-amber-300">🔑 অ্যাডমিন পিন পরিবর্তন</div>
+            <div class="flex gap-2">
+              <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="নতুন পিন দিন (যেমন: 4580)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
+              <button onclick="updateAdminPin()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm">আপডেট</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="font-bold text-sm text-slate-800 dark:text-slate-100">💾 ডাটা ব্যাকআপ ও রিস্টোর</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportBackupJson()" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 text-white text-xs font-semibold">⬇️ ব্যাকআপ ডাউনলোড</button>
+              <label class="flex-1 py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 text-center text-xs font-semibold cursor-pointer">
+                ⬆️ ব্যাকআপ আপলোড
+                <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Confirm Delete Dialog (Custom Modal - No browser confirm) -->
+  <!-- ========================================================= -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl mx-auto">🗑️</div>
+      <div class="space-y-1">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white">মোবাইল রেকর্ড ডিলিট করবেন?</h3>
+        <p id="deleteTargetName" class="text-xs text-slate-500 dark:text-slate-400">এই তথ্যটি স্থায়ীভাবে মুছে যাবে।</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">না, থাকুক</button>
+        <button onclick="confirmDeletePhone()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">হ্যাঁ, ডিলিট</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & DEFAULT CONFIGURATION
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PHONES: 'mbp_phones_v2',
+      CONFIG: 'mbp_config_v2',
+      ADMIN_SESSION: 'mbp_admin_unlocked_v2',
+      THEME: 'mbp_theme_v2'
+    };
+
+    const DEFAULT_CONFIG = {
+      firebaseUrl: 'https://mobile-bd-plus-default-rtdb.firebaseio.com',
+      roomId: 'mobile-bd-plus-phones',
+      adminPin: '1234',
+      hideBuyPriceForStaff: true
+    };
+
+    const SAMPLE_PHONES = [
+      {
+        id: 'ph_101',
+        condition: 'exchange',
+        model: 'iPhone 15 Pro Max',
+        variant: '8GB / 256GB',
+        color: 'Natural Titanium',
+        accessories: 'ফুল বক্স, BH 94%',
+        imei1: '354892110482910',
+        imei2: '354892110482928',
+        buyPrice: 112000,
+        sellPrice: 120000,
+        soldPrice: null,
+        status: 'in_stock',
+        sellerName: 'রাফি আহমেদ',
+        sellerPhone: '01711223344',
+        sellerNid: 'NID: 1998452103',
+        exchangeNote: 'iPhone 16 Pro Max নিয়েছে',
+        buyerInfo: '',
+        updatedAt: Date.now() - 3600000
+      },
+      {
+        id: 'ph_102',
+        condition: 'pre_owned',
+        model: 'Samsung Galaxy S24 Ultra',
+        variant: '12GB / 256GB',
+        color: 'Titanium Gray',
+        accessories: 'শুধু ফোন ও ক্যাশ মেমো',
+        imei1: '358910224910384',
+        imei2: '358910224910392',
+        buyPrice: 88000,
+        sellPrice: 95000,
+        soldPrice: null,
+        status: 'in_stock',
+        sellerName: 'সাকিব হাসান',
+        sellerPhone: '01819556677',
+        sellerNid: 'NID: 1995784512',
+        exchangeNote: '',
+        buyerInfo: '',
+        updatedAt: Date.now() - 7200000
+      },
+      {
+        id: 'ph_103',
+        condition: 'new',
+        model: 'Redmi Note 13 Pro+',
+        variant: '12GB / 512GB',
+        color: 'Fusion Purple',
+        accessories: 'ইনট্যাক্ট বক্স (১২০ ওয়াট চার্জার)',
+        imei1: '864920051829301',
+        imei2: '864920051829319',
+        buyPrice: 36500,
+        sellPrice: 39500,
+        soldPrice: null,
+        status: 'in_stock',
+        sellerName: '',
+        sellerPhone: '',
+        sellerNid: '',
+        exchangeNote: '',
+        buyerInfo: '',
+        updatedAt: Date.now() - 10800000
+      }
+    ];
+
+    let phones = [];
+    let config = { ...DEFAULT_CONFIG };
+    let isAdmin = false;
+    let currentFilter = 'all';
+    let pendingDeleteId = null;
+    let syncInterval = null;
+    let isSyncing = false;
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadLocalState();
+      checkUrlMode();
+      updateRoleUI();
+      renderAll();
+      startLiveSyncLoop();
+    });
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function loadLocalState() {
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG));
+        if (savedCfg) config = { ...DEFAULT_CONFIG, ...savedCfg };
+
+        const savedPhones = JSON.parse(localStorage.getItem(STORAGE_KEYS.PHONES));
+        if (Array.isArray(savedPhones) && savedPhones.length > 0) {
+          phones = savedPhones;
+        } else {
+          phones = [...SAMPLE_PHONES];
+          saveLocalPhones();
+        }
+      } catch (e) {
+        phones = [...SAMPLE_PHONES];
+      }
+    }
+
+    function saveLocalPhones() {
+      localStorage.setItem(STORAGE_KEYS.PHONES, JSON.stringify(phones));
+    }
+
+    function checkUrlMode() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'view') {
+        isAdmin = false;
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      } else if (sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
+        isAdmin = true;
+      }
+    }
+
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE REST SYNC (ZERO-SDK, ULTRA FAST)
+    // =========================================================================
+    function getFirebaseEndpoint() {
+      let baseUrl = (config.firebaseUrl || '').trim().replace(/\/+$/, '');
+      if (!baseUrl) return null;
+      // Guard against pasting console URL instead of RTDB URL
+      if (baseUrl.includes('console.firebase.google.com')) {
+        baseUrl = 'https://mobile-bd-plus-default-rtdb.firebaseio.com';
+      }
+      const room = (config.roomId || 'mobile-bd-plus-phones').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `${baseUrl}/shops/${room}.json`;
+    }
+
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById('syncStatusBadge');
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      label.textContent = text;
+
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium transition hover:opacity-90 border ';
+      dot.className = 'w-2 h-2 rounded-full ';
+
+      if (state === 'live') {
+        badge.className += 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+        dot.className += 'bg-emerald-400 sync-pulse';
+      } else if (state === 'syncing') {
+        badge.className += 'bg-sky-500/20 text-sky-300 border-sky-500/30';
+        dot.className += 'bg-sky-400 animate-ping';
+      } else {
+        badge.className += 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+        dot.className += 'bg-amber-400';
+      }
+    }
+
+    function updateLastSyncLabel() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('lastSyncTime').textContent = `আপডেট: ${timeStr}`;
+    }
+
+    async function syncNow(manual = false) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint || isSyncing) return;
+
+      isSyncing = true;
+      if (manual) setSyncStatus('syncing', 'সিঙ্ক হচ্ছে...');
+
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const cloudData = await res.json();
+
+        if (cloudData && Array.isArray(cloudData.phones)) {
+          phones = cloudData.phones;
+          if (typeof cloudData.hideBuyPriceForStaff === 'boolean') {
+            config.hideBuyPriceForStaff = cloudData.hideBuyPriceForStaff;
+            localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+          }
+          saveLocalPhones();
+          renderAll();
+        } else if (cloudData === null && isAdmin && phones.length > 0) {
+          // Initialize empty cloud room with current local data
+          await pushToCloud();
+        }
+
+        setSyncStatus('live', 'লাইভ সিঙ্ক চালু');
+        updateLastSyncLabel();
+        if (manual) showToast('✅ লাইভ ডাটা আপডেট হয়েছে');
+      } catch (err) {
+        setSyncStatus('offline', 'অফলাইন / রুলস চেক করুন');
+        if (manual) showToast('⚠️ ক্লাউড সংযোগ ব্যর্থ! Firebase Rules বা ইন্টারনেট দেখুন');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushToCloud() {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) return;
+
+      setSyncStatus('syncing', 'সেভ হচ্ছে...');
+      try {
+        const payload = {
+          phones: phones,
+          hideBuyPriceForStaff: config.hideBuyPriceForStaff,
+          updatedAt: Date.now()
+        };
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('live', 'লাইভ সিঙ্ক চালু');
+        updateLastSyncLabel();
+      } catch (err) {
+        setSyncStatus('offline', 'লোকাল সেভ (ক্লাউড এরর)');
+        showToast('⚠️ ফোনে সেভ হয়েছে, কিন্তু Firebase Rules লক থাকায় ক্লাউডে যায়নি');
+      }
+    }
+
+    function startLiveSyncLoop() {
+      syncNow(false);
+      if (syncInterval) clearInterval(syncInterval);
+      // Fast lightweight poll every 5 seconds for staff & multi-device updates
+      syncInterval = setInterval(() => {
+        if (!document.hidden) syncNow(false);
+      }, 5000);
+    }
+
+    // =========================================================================
+    // ROLE & ACCESS CONTROL (ADMIN VS STAFF VIEW-ONLY)
+    // =========================================================================
+    function handleRoleToggle() {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+        updateRoleUI();
+        renderAll();
+        showToast('🔒 স্টাফ ভিউ-অনলি মোডে ফিরে গেছেন');
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === String(config.adminPin)) {
+        isAdmin = true;
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
+        closePinModal();
+        updateRoleUI();
+        renderAll();
+        showToast('🔓 অ্যাডমিন মোড আনলক হয়েছে');
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function updateRoleUI() {
+      const roleBtn = document.getElementById('roleToggleBtn');
+      const roleIcon = document.getElementById('roleIcon');
+      const roleLabel = document.getElementById('roleLabel');
+      const modeBadge = document.getElementById('modeBadge');
+      const desktopAddBtn = document.getElementById('desktopAddBtn');
+      const mobileFabBtn = document.getElementById('mobileFabBtn');
+      const adminOnlySettings = document.getElementById('adminOnlySettings');
+
+      if (isAdmin) {
+        roleIcon.textContent = '🔓';
+        roleLabel.textContent = 'Admin (লক করুন)';
+        roleBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        modeBadge.innerHTML = '👑 অ্যাডমিন মোড (ফুল অ্যাক্সেস)';
+        modeBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium';
+        desktopAddBtn.classList.remove('hidden');
+        desktopAddBtn.classList.add('sm:inline-flex');
+        mobileFabBtn.classList.remove('hidden');
+        mobileFabBtn.classList.add('flex', 'sm:hidden');
+        adminOnlySettings.classList.remove('hidden');
+      } else {
+        roleIcon.textContent = '🔒';
+        roleLabel.textContent = 'Admin';
+        roleBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        modeBadge.innerHTML = '👁️ স্টাফ ভিউ মোড (Read-Only)';
+        modeBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-700 text-amber-300 font-medium';
+        desktopAddBtn.classList.add('hidden');
+        desktopAddBtn.classList.remove('sm:inline-flex');
+        mobileFabBtn.classList.add('hidden');
+        mobileFabBtn.classList.remove('flex');
+        adminOnlySettings.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // RENDERING SUMMARY & PHONE LIST
+    // =========================================================================
+    function formatTaka(num) {
+      const val = Number(num) || 0;
+      return '৳ ' + val.toLocaleString('en-IN');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderPhones();
+    }
+
+    function renderSummary() {
+      const inStockPhones = phones.filter(p => p.status === 'in_stock');
+      const soldPhones = phones.filter(p => p.status === 'sold');
+      const exchangeInStock = inStockPhones.filter(p => p.condition === 'exchange');
+
+      const totalBuyValue = inStockPhones.reduce((sum, p) => sum + (Number(p.buyPrice) || 0), 0);
+      const totalExpectedSell = inStockPhones.reduce((sum, p) => sum + (Number(p.sellPrice) || 0), 0);
+      const totalNetProfit = soldPhones.reduce((sum, p) => {
+        const soldAmt = Number(p.soldPrice ?? p.sellPrice) || 0;
+        const buyAmt = Number(p.buyPrice) || 0;
+        return sum + (soldAmt - buyAmt);
+      }, 0);
+
+      document.getElementById('statInStock').textContent = `${inStockPhones.length} টি`;
+      document.getElementById('statExchangeCount').textContent = `এক্সচেঞ্জ স্টক: ${exchangeInStock.length} টি`;
+      document.getElementById('statSoldCount').textContent = `${soldPhones.length} টি`;
+      document.getElementById('statTotalAll').textContent = `মোট রেকর্ড: ${phones.length} টি`;
+
+      const hideFinancials = !isAdmin && config.hideBuyPriceForStaff;
+      const buyCard = document.getElementById('buyValueCard');
+      const profitCard = document.getElementById('profitCard');
+
+      if (hideFinancials) {
+        buyCard.classList.add('hidden');
+        profitCard.classList.add('hidden');
+      } else {
+        buyCard.classList.remove('hidden');
+        profitCard.classList.remove('hidden');
+        document.getElementById('statBuyValue').textContent = formatTaka(totalBuyValue);
+        document.getElementById('statExpectedSell').textContent = `সম্ভাব্য বিক্রি: ${formatTaka(totalExpectedSell)}`;
+        document.getElementById('statNetProfit').textContent = formatTaka(totalNetProfit);
+      }
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === filterKey;
+        btn.className = active
+          ? 'filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-white dark:bg-emerald-600'
+          : 'filter-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+      });
+      renderPhones();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderPhones();
+    }
+
+    function renderPhones() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
+
+      const filtered = phones.filter(p => {
+        // Filter Tab
+        if (currentFilter === 'in_stock' && p.status !== 'in_stock') return false;
+        if (currentFilter === 'sold' && p.status !== 'sold') return false;
+        if (currentFilter === 'exchange' && p.condition !== 'exchange') return false;
+        if (currentFilter === 'new' && p.condition !== 'new') return false;
+        if (currentFilter === 'pre_owned' && p.condition !== 'pre_owned') return false;
+
+        // Search Query (Model, Variant, Color, IMEI 1, IMEI 2, Customer Name/Phone)
+        if (!query) return true;
+        const searchable = [
+          p.model,
+          p.variant,
+          p.color,
+          p.imei1,
+          p.imei2,
+          p.accessories,
+          isAdmin ? p.sellerName : '',
+          isAdmin ? p.sellerPhone : ''
+        ].join(' ').toLowerCase();
+        return searchable.includes(query);
+      });
+
+      const container = document.getElementById('phoneListContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const showBuyPrice = isAdmin || !config.hideBuyPriceForStaff;
+
+      container.innerHTML = filtered.map(phone => {
+        const isSold = phone.status === 'sold';
+        const condMap = {
+          exchange: { label: '🔄 এক্সচেঞ্জ', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border-purple-200 dark:border-purple-800' },
+          pre_owned: { label: '📱 ব্যবহৃত', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800' },
+          new: { label: '✨ নতুন', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800' }
+        };
+        const cond = condMap[phone.condition] || condMap.pre_owned;
+
+        const profit = isSold ? (Number(phone.soldPrice ?? phone.sellPrice) - Number(phone.buyPrice)) : 0;
+
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isSold ? 'border-slate-200/80 dark:border-slate-800 opacity-85' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between gap-3 transition">
+            <!-- Top Row: Title & Status Badge -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${cond.cls}">${cond.label}</span>
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    🎨 ${escapeHtml(phone.color)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    💾 ${escapeHtml(phone.variant)}
+                  </span>
+                </div>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
+                  ${escapeHtml(phone.model)}
+                </h3>
+                ${phone.accessories ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">📦 ${escapeHtml(phone.accessories)}</p>` : ''}
+              </div>
+
+              <span class="shrink-0 px-2.5 py-1 rounded-xl text-xs font-bold ${isSold ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}">
+                ${isSold ? '✅ বিক্রি হয়েছে' : '🟢 স্টকে আছে'}
+              </span>
+            </div>
+
+            <!-- IMEI Box -->
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500 dark:text-slate-400 font-semibold">IMEI 1:</span>
+                  <span class="font-mono font-bold text-slate-800 dark:text-slate-100 select-all">${escapeHtml(phone.imei1)}</span>
+                </div>
+                ${phone.imei2 ? `
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500 dark:text-slate-400 font-semibold">IMEI 2:</span>
+                  <span class="font-mono font-semibold text-slate-700 dark:text-slate-300 select-all">${escapeHtml(phone.imei2)}</span>
+                </div>` : ''}
+              </div>
+              <button onclick="copyText('${escapeHtml(phone.imei1)}', 'IMEI কপি হয়েছে')" class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[11px] font-semibold hover:bg-slate-100 transition">
+                📋 কপি IMEI
+              </button>
+            </div>
+
+            <!-- Pricing Grid -->
+            <div class="grid ${showBuyPrice ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5">
+              ${showBuyPrice ? `
+              <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50">
+                <div class="text-[11px] text-amber-800 dark:text-amber-300 font-medium">কেনা / এক্সচেঞ্জ দাম</div>
+                <div class="text-sm sm:text-base font-bold text-amber-700 dark:text-amber-400">${formatTaka(phone.buyPrice)}</div>
+              </div>` : ''}
+
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+                <div class="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
+                  ${isSold ? 'বিক্রিত দাম' : 'বিক্রি দাম (Selling)'}
+                </div>
+                <div class="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">
+                  ${formatTaka(isSold ? (phone.soldPrice ?? phone.sellPrice) : phone.sellPrice)}
+                </div>
+              </div>
+            </div>
+
+            <!-- Exchange / Seller Info (Visible to Admin) -->
+            ${isAdmin && (phone.sellerName || phone.sellerPhone || phone.sellerNid || phone.exchangeNote) ? `
+            <div class="p-2.5 rounded-xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 text-xs space-y-0.5 text-slate-700 dark:text-slate-300">
+              <div class="font-bold text-purple-800 dark:text-purple-300">🧾 কাস্টমার / এক্সচেঞ্জ রেকর্ড:</div>
+              <div>${phone.sellerName ? `নাম: <b>${escapeHtml(phone.sellerName)}</b>` : ''} ${phone.sellerPhone ? `• 📞 ${escapeHtml(phone.sellerPhone)}` : ''}</div>
+              ${phone.sellerNid ? `<div>🪪 ${escapeHtml(phone.sellerNid)}</div>` : ''}
+              ${phone.exchangeNote ? `<div>📝 নোট: ${escapeHtml(phone.exchangeNote)}</div>` : ''}
+            </div>` : ''}
+
+            <!-- Sold Profit & Buyer Info -->
+            ${isSold && isAdmin ? `
+            <div class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold ${profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">
+                লাভ: ${formatTaka(profit)}
+              </span>
+              ${phone.buyerInfo ? `<span class="text-slate-600 dark:text-slate-300">ক্রেতা: ${escapeHtml(phone.buyerInfo)}</span>` : ''}
+            </div>` : ''}
+
+            <!-- Admin Action Controls -->
+            ${isAdmin ? `
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+              ${!isSold ? `
+              <button onclick="openSellModal('${phone.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                ✅ বিক্রি মার্ক করুন
+              </button>` : `
+              <button onclick="markAsInStock('${phone.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+                ↩️ পুনরায় স্টকে নিন
+              </button>`}
+              <button onclick="openPhoneModal('${phone.id}')" class="py-2 px-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold">
+                ✏️ এডিট
+              </button>
+              <button onclick="askDeletePhone('${phone.id}')" class="py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold">
+                🗑️
+              </button>
+            </div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ADD / EDIT / SELL / DELETE OPERATIONS (ADMIN ONLY)
+    // =========================================================================
+    function openPhoneModal(phoneId = null) {
+      if (!isAdmin) return;
+      const form = document.getElementById('phoneForm');
+      form.reset();
+      document.getElementById('editPhoneId').value = '';
+
+      if (phoneId) {
+        const phone = phones.find(p => p.id === phoneId);
+        if (!phone) return;
+        document.getElementById('phoneModalTitle').textContent = 'মোবাইল তথ্য এডিট করুন';
+        document.getElementById('editPhoneId').value = phone.id;
+        const radio = document.querySelector(`input[name="condition"][value="${phone.condition}"]`);
+        if (radio) radio.checked = true;
+        document.getElementById('inputModel').value = phone.model || '';
+        document.getElementById('inputVariant').value = phone.variant || '';
+        document.getElementById('inputColor').value = phone.color || '';
+        document.getElementById('inputAccessories').value = phone.accessories || '';
+        document.getElementById('inputImei1').value = phone.imei1 || '';
+        document.getElementById('inputImei2').value = phone.imei2 || '';
+        document.getElementById('inputBuyPrice').value = phone.buyPrice || '';
+        document.getElementById('inputSellPrice').value = phone.sellPrice || '';
+        document.getElementById('inputSellerName').value = phone.sellerName || '';
+        document.getElementById('inputSellerPhone').value = phone.sellerPhone || '';
+        document.getElementById('inputSellerNid').value = phone.sellerNid || '';
+        document.getElementById('inputExchangeNote').value = phone.exchangeNote || '';
+      } else {
+        document.getElementById('phoneModalTitle').textContent = 'নতুন মোবাইল / এক্সচেঞ্জ এন্ট্রি';
+      }
+
+      toggleExchangeFields();
+      document.getElementById('phoneModal').classList.remove('hidden');
+    }
+
+    function closePhoneModal() {
+      document.getElementById('phoneModal').classList.add('hidden');
+    }
+
+    function toggleExchangeFields() {
+      const cond = document.querySelector('input[name="condition"]:checked')?.value;
+      const box = document.getElementById('exchangeDetailsBox');
+      box.classList.toggle('hidden', cond === 'new');
+    }
+
+    async function savePhoneEntry(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const editId = document.getElementById('editPhoneId').value;
+      const condition = document.querySelector('input[name="condition"]:checked')?.value || 'exchange';
+      const imei1 = document.getElementById('inputImei1').value.trim();
+
+      // Prevent accidental duplicate IMEI in active stock
+      const duplicate = phones.find(p => p.imei1 === imei1 && p.id !== editId && p.status === 'in_stock');
+      if (duplicate) {
+        showToast(`⚠️ এই IMEI (${imei1}) ইতিমধ্যে স্টকে আছে!`);
+        return;
+      }
+
+      const entryData = {
+        condition,
+        model: document.getElementById('inputModel').value.trim(),
+        variant: document.getElementById('inputVariant').value.trim(),
+        color: document.getElementById('inputColor').value.trim(),
+        accessories: document.getElementById('inputAccessories').value.trim(),
+        imei1,
+        imei2: document.getElementById('inputImei2').value.trim(),
+        buyPrice: Number(document.getElementById('inputBuyPrice').value) || 0,
+        sellPrice: Number(document.getElementById('inputSellPrice').value) || 0,
+        sellerName: condition === 'new' ? '' : document.getElementById('inputSellerName').value.trim(),
+        sellerPhone: condition === 'new' ? '' : document.getElementById('inputSellerPhone').value.trim(),
+        sellerNid: condition === 'new' ? '' : document.getElementById('inputSellerNid').value.trim(),
+        exchangeNote: condition === 'new' ? '' : document.getElementById('inputExchangeNote').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (editId) {
+        const idx = phones.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          phones[idx] = { ...phones[idx], ...entryData };
+        }
+        showToast('✅ মোবাইলের তথ্য আপডেট হয়েছে');
+      } else {
+        phones.unshift({
+          id: 'ph_' + Date.now(),
+          status: 'in_stock',
+          soldPrice: null,
+          buyerInfo: '',
+          ...entryData
+        });
+        showToast('✅ নতুন মোবাইল স্টকে যোগ হয়েছে');
+      }
+
+      saveLocalPhones();
+      closePhoneModal();
+      renderAll();
+      await pushToCloud();
+    }
+
+    function openSellModal(phoneId) {
+      if (!isAdmin) return;
+      const phone = phones.find(p => p.id === phoneId);
+      if (!phone) return;
+      document.getElementById('sellPhoneId').value = phone.id;
+      document.getElementById('actualSoldPrice').value = phone.sellPrice;
+      document.getElementById('buyerInfoInput').value = '';
+      document.getElementById('sellPhoneSummary').innerHTML = `
+        <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(phone.model)} (${escapeHtml(phone.variant)})</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300">কালার: ${escapeHtml(phone.color)} • IMEI: ${escapeHtml(phone.imei1)}</div>
+        <div class="text-xs text-amber-600 dark:text-amber-400 font-semibold">কেনা দাম: ${formatTaka(phone.buyPrice)}</div>
+      `;
+      document.getElementById('sellModal').classList.remove('hidden');
+    }
+
+    function closeSellModal() {
+      document.getElementById('sellModal').classList.add('hidden');
+    }
+
+    async function confirmSale(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById('sellPhoneId').value;
+      const soldPrice = Number(document.getElementById('actualSoldPrice').value) || 0;
+      const buyerInfo = document.getElementById('buyerInfoInput').value.trim();
+
+      const idx = phones.findIndex(p => p.id === id);
+      if (idx !== -1) {
+        phones[idx].status = 'sold';
+        phones[idx].soldPrice = soldPrice;
+        phones[idx].buyerInfo = buyerInfo;
+        phones[idx].updatedAt = Date.now();
+      }
+
+      saveLocalPhones();
+      closeSellModal();
+      renderAll();
+      showToast('🎉 মোবাইল বিক্রি রেকর্ড সম্পন্ন হয়েছে');
+      await pushToCloud();
+    }
+
+    async function markAsInStock(id) {
+      if (!isAdmin) return;
+      const idx = phones.findIndex(p => p.id === id);
+      if (idx !== -1) {
+        phones[idx].status = 'in_stock';
+        phones[idx].soldPrice = null;
+        phones[idx].updatedAt = Date.now();
+        saveLocalPhones();
+        renderAll();
+        showToast('↩️ মোবাইলটি পুনরায় স্টকে নেওয়া হয়েছে');
+        await pushToCloud();
+      }
+    }
+
+    function askDeletePhone(id) {
+      if (!isAdmin) return;
+      const phone = phones.find(p => p.id === id);
+      if (!phone) return;
+      pendingDeleteId = id;
+      document.getElementById('deleteTargetName').textContent = `${phone.model} (${phone.color}) — IMEI: ${phone.imei1}`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    async function confirmDeletePhone() {
+      if (!isAdmin || !pendingDeleteId) return;
+      phones = phones.filter(p => p.id !== pendingDeleteId);
+      saveLocalPhones();
+      closeDeleteModal();
+      renderAll();
+      showToast('🗑️ রেকর্ড ডিলিট করা হয়েছে');
+      await pushToCloud();
+    }
+
+    // =========================================================================
+    // SETTINGS, STAFF VIEW LINK & JSON BACKUP
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('firebaseUrlInput').value = config.firebaseUrl || '';
+      document.getElementById('roomIdInput').value = config.roomId || '';
+      document.getElementById('hideBuyPriceCheckbox').checked = Boolean(config.hideBuyPriceForStaff);
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function savePrivacySetting() {
+      if (!isAdmin) {
+        document.getElementById('hideBuyPriceCheckbox').checked = Boolean(config.hideBuyPriceForStaff);
+        showToast('🔒 এটি পরিবর্তন করতে Admin মোডে ঢুকুন');
+        return;
+      }
+      config.hideBuyPriceForStaff = document.getElementById('hideBuyPriceCheckbox').checked;
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+      renderAll();
+      showToast('✅ প্রাইভেসি সেটিংস আপডেট হয়েছে');
+      await pushToCloud();
+    }
+
+    function saveFirebaseConfig() {
+      let url = document.getElementById('firebaseUrlInput').value.trim();
+      const room = document.getElementById('roomIdInput').value.trim() || 'mobile-bd-plus-phones';
+
+      if (url.includes('console.firebase.google.com')) {
+        url = 'https://mobile-bd-plus-default-rtdb.firebaseio.com';
+        document.getElementById('firebaseUrlInput').value = url;
+      }
+
+      config.firebaseUrl = url;
+      config.roomId = room;
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+      showToast('🌐 কানেকশন সেভ হয়েছে, সিঙ্ক হচ্ছে...');
+      syncNow(true);
+    }
+
+    function updateAdminPin() {
+      if (!isAdmin) return;
+      const newPin = document.getElementById('newPinInput').value.trim();
+      if (newPin.length < 4) {
+        showToast('⚠️ কমপক্ষে ৪ ডিজিটের পিন দিন');
+        return;
+      }
+      config.adminPin = newPin;
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+      document.getElementById('newPinInput').value = '';
+      showToast('🔑 নতুন অ্যাডমিন পিন সেভ হয়েছে');
+    }
+
+    function copyStaffLink() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const staffUrl = `${baseUrl}?mode=view`;
+      copyText(staffUrl, '📋 স্টাফ ভিউ-অনলি লিংক কপি হয়েছে!');
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ phones, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `MOBILE-BD-PLUS-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('⬇️ ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+    }
+
+    function importBackupJson(e) {
+      if (!isAdmin) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.phones)) {
+            phones = parsed.phones;
+            saveLocalPhones();
+            renderAll();
+            await pushToCloud();
+            showToast('✅ ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
+          } else {
+            showToast('⚠️ সঠিক ব্যাকআপ ফাইল নয়');
+          }
+        } catch {
+          showToast('⚠️ ফাইল পড়া যায়নি');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // UTILITIES (CLIPBOARD, TOAST, XSS ESCAPE)
+    // =========================================================================
+    function copyText(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(successMsg);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
